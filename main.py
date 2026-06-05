@@ -1,146 +1,67 @@
 from src.file_reader import read_file
 from src.frequency_analyzer import calculate_frequency
-from src.heap_builder import build_min_heap
-from src.huffman_tree import build_huffman_tree
+from src.heap_builder import build_min_heap, HuffmanNode
 from src.huffman_encoder import generate_codes
-from src.tree_visualizer import print_tree
 
-from src.compressor import compress_to_binary, save_binary_file
-from src.decompressor import decompress_text, save_decompressed_file
+from src.compressor import compress
+from src.decompressor import decompress
 
-from src.utils import (
-    get_file_size,
-    calculate_compression_ratio
-)
+from src.serializer import serialize_tree
+from src.deserializer import deserialize_tree
 
-import heapq
+from src.archive_writer import write_archive
+from src.archive_reader import read_archive
 
 
 def main():
 
-    # -------------------------------
-    # STEP 1: READ INPUT FILE
-    # -------------------------------
     input_path = "input_files/sample.txt"
-    content = read_file(input_path)
+    text = read_file(input_path)
 
-    if content is None:
-        return
+    freq = calculate_frequency(text)
 
-    print("\n===== FILE CONTENT =====\n")
-    print(content)
+    heap = build_min_heap(freq)
 
-    # -------------------------------
-    # STEP 2: FREQUENCY TABLE
-    # -------------------------------
-    frequency_table = calculate_frequency(content)
+    root = None
 
-    print("\n===== FREQUENCY TABLE =====\n")
+    import heapq
+    while len(heap) > 1:
+        left = heapq.heappop(heap)
+        right = heapq.heappop(heap)
 
-    for char, freq in sorted(frequency_table.items()):
-        if char == " ":
-            display_char = "[SPACE]"
-        elif char == "\n":
-            display_char = "\\n"
-        else:
-            display_char = char
+        merged = HuffmanNode(None, left.frequency + right.frequency)
+        merged.left = left
+        merged.right = right
 
-        print(f"{display_char:10} : {freq}")
+        heapq.heappush(heap, merged)
 
-    print("\n===========================\n")
+    root = heap[0]
 
-    # -------------------------------
-    # STEP 3: BUILD MIN HEAP
-    # -------------------------------
-    heap = build_min_heap(frequency_table)
-
-    print("\n===== MIN HEAP (ORDERED VIEW) =====\n")
-
-    temp_heap = heap.copy()
-    while temp_heap:
-        node = heapq.heappop(temp_heap)
-        print(f"{repr(node.char):10} -> {node.frequency}")
-
-    print("\n====================================\n")
-
-    # -------------------------------
-    # STEP 4: BUILD HUFFMAN TREE
-    # -------------------------------
-    root = build_huffman_tree(heap)
-
-    print("\n===== HUFFMAN TREE =====\n")
-    print_tree(root)
-    print("\n========================\n")
-
-    # -------------------------------
-    # STEP 5: GENERATE HUFFMAN CODES
-    # -------------------------------
     codes = generate_codes(root)
 
-    print("\n===== HUFFMAN CODES =====\n")
+    encoded_bytes = compress(text, codes)
 
-    for char, code in sorted(codes.items()):
-        if char == " ":
-            display_char = "[SPACE]"
-        elif char == "\n":
-            display_char = "\\n"
-        else:
-            display_char = char
+    tree_data = serialize_tree(root)
 
-        print(f"{display_char:10} : {code}")
+    archive_path = "compressed_files/archive.huff"
 
-    print("\n=========================\n")
+    write_archive(archive_path, tree_data, encoded_bytes)
 
-    # -------------------------------
-    # STEP 6: BIT-LEVEL COMPRESSION
-    # -------------------------------
-    binary_data = compress_to_binary(content, codes)
+    print("Compression Done → archive.huff created")
 
-    compressed_path = "compressed_files/compressed.bin"
+    # ---------------- DECOMPRESSION ----------------
 
-    save_binary_file(compressed_path, binary_data)
+    tree_str, encoded_data = read_archive(archive_path)
 
-    print("\n===== BINARY COMPRESSION DONE =====\n")
-    print(f"Binary file saved at: {compressed_path}")
-    print(f"Compressed Size (bytes): {len(binary_data)}")
+    new_root = deserialize_tree(tree_str)
 
-    # -------------------------------
-    # STEP 7: DECOMPRESSION
-    # -------------------------------
-    decompressed_text = decompress_text(binary_data, codes)
+    result = decompress(encoded_data, new_root)
 
-    print("\n===== DECOMPRESSED TEXT =====\n")
-    print(decompressed_text)
-    print("\n=============================\n")
+    print("\nDECOMPRESSED TEXT:\n")
+    print(result)
 
-    decompressed_path = "decompressed_files/decompressed.txt"
-
-    save_decompressed_file(decompressed_path, decompressed_text)
-
-    # -------------------------------
-    # STEP 8: VERIFICATION
-    # -------------------------------
-    if content == decompressed_text:
-        print("\nVERIFICATION SUCCESSFUL: Lossless Compression\n")
-    else:
-        print("\nVERIFICATION FAILED\n")
-
-    # -------------------------------
-    # STEP 9: ANALYTICS REPORT
-    # -------------------------------
-    original_size = get_file_size(input_path)
-    compressed_size = get_file_size(compressed_path)
-
-    compression_ratio = calculate_compression_ratio(
-        original_size,
-        compressed_size
-    )
-
-    print("\n===== COMPRESSION REPORT =====\n")
-    print(f"Original Size   : {original_size} bytes")
-    print(f"Compressed Size : {compressed_size} bytes")
-    print(f"Efficiency      : {compression_ratio:.2f}% reduction")
-    print("\n==============================\n")
+    if result == text:
+        print("\nLOSSLESS VERIFIED")
 
 
 if __name__ == "__main__":
