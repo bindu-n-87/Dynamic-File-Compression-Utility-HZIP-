@@ -5,6 +5,7 @@ from src.huffman_tree import build_huffman_tree
 from src.tree_visualizer import print_tree
 from src.huffman_encoder import generate_codes
 from src.compressor import (compress_text, save_compressed_file)
+from src.decompressor import (decompress_text, save_decompressed_file)
 
 import heapq
 
@@ -116,6 +117,36 @@ def main():
         f"Compressed file saved at:\n"
         f"{compressed_path}"
     )
+
+    decompressed_text = decompress_text(
+        encoded_text,
+        codes
+    )
+
+    print("\n===== DECOMPRESSED TEXT =====\n")
+
+    print(decompressed_text)
+
+    print("\n=============================\n")
+
+    decompressed_path = (
+        "decompressed_files/decompressed.txt"
+    )
+
+    save_decompressed_file(
+        decompressed_path,
+        decompressed_text
+    )
+
+    print(
+        f"Decompressed file saved at:\n"
+        f"{decompressed_path}"
+    )
+
+    if content == decompressed_text:
+        print("\nVERIFICATION SUCCESSFUL: Lossless Compression")
+    else:
+        print("\nVERIFICATION FAILED")
 
 if __name__ == "__main__":
     main()
