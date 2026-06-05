@@ -1,19 +1,24 @@
 from src.file_reader import read_file
 from src.frequency_analyzer import calculate_frequency
+from src.heap_builder import build_min_heap
+import heapq
 
 
 def main():
 
     input_path = "input_files/sample.txt"
 
+    # Read file
     content = read_file(input_path)
 
     if content is None:
         return
 
+    # Display file content
     print("\n===== FILE CONTENT =====\n")
     print(content)
 
+    # Generate frequency table
     frequency_table = calculate_frequency(content)
 
     print("\n===== FREQUENCY TABLE =====\n")
@@ -32,6 +37,26 @@ def main():
         print(f"{display_char:10} : {freq}")
 
     print("\n=========================\n")
+
+    # Build Min Heap
+    heap = build_min_heap(frequency_table)
+
+    print("\n===== MIN HEAP CONTENT =====\n")
+
+    temp_heap = heap.copy()
+
+    while temp_heap:
+
+        node = heapq.heappop(temp_heap)
+
+        display_char = repr(node.char)
+
+        print(
+            f"Character: {display_char:10} "
+            f"Frequency: {node.frequency}"
+        )
+
+    print("\n============================\n")
 
 
 if __name__ == "__main__":
