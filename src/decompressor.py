@@ -1,29 +1,21 @@
-def decompress_text(encoded_text, codes):
-    """
-    Decode Huffman encoded text back to original text.
-    """
+def decompress(encoded_bits, root):
 
-    reverse_codes = {v: k for k, v in codes.items()}
+    result = []
+    node = root
 
-    current_code = ""
-    decoded_text = ""
+    for byte in encoded_bits:
 
-    for bit in encoded_text:
+        bits = f"{byte:08b}"
 
-        current_code += bit
+        for b in bits:
 
-        if current_code in reverse_codes:
+            if b == "0":
+                node = node.left
+            else:
+                node = node.right
 
-            decoded_text += reverse_codes[current_code]
-            current_code = ""
+            if node.char is not None:
+                result.append(node.char)
+                node = root
 
-    return decoded_text
-
-
-def save_decompressed_file(path, text):
-    """
-    Save decompressed output to file.
-    """
-
-    with open(path, "w", encoding="utf-8") as file:
-        file.write(text)
+    return "".join(result)
