@@ -4,6 +4,7 @@ from src.heap_builder import build_min_heap
 from src.huffman_tree import build_huffman_tree
 from src.tree_visualizer import print_tree
 from src.huffman_encoder import generate_codes
+from src.compressor import (compress_text, save_compressed_file)
 
 import heapq
 
@@ -89,6 +90,32 @@ def main():
 
     print("\n=========================\n")
 
+    encoded_text = compress_text(content, codes)
+
+    print("\n===== COMPRESSED DATA =====\n")
+
+    preview_length = min(200, len(encoded_text))
+
+    print(encoded_text[:preview_length])
+
+    if len(encoded_text) > 200:
+        print("...")
+
+    print("\n===========================\n")
+
+    compressed_path = (
+        "compressed_files/compressed.txt"
+    )
+
+    save_compressed_file(
+        compressed_path,
+        encoded_text
+    )
+
+    print(
+        f"Compressed file saved at:\n"
+        f"{compressed_path}"
+    )
 
 if __name__ == "__main__":
     main()
