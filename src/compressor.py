@@ -1,26 +1,21 @@
 from src.bit_packer import BitPacker
 
 
-def compress_to_binary(text, codes):
-    """
-    Convert text into real binary bytes.
-    """
+def text_to_bits(text, codes):
 
-    bit_packer = BitPacker()
+    result = ""
 
-    for char in text:
-        binary_code = codes[char]
+    for ch in text:
+        result += codes[ch]
 
-        for bit in binary_code:
-            bit_packer.add_bit(bit)
-
-    return bit_packer.get_bytes()
+    return result
 
 
-def save_binary_file(path, binary_data):
-    """
-    Save actual compressed binary file (.bin)
-    """
+def compress(text, codes):
 
-    with open(path, "wb") as file:
-        file.write(binary_data)
+    bit_string = text_to_bits(text, codes)
+
+    packer = BitPacker()
+    packer.add_bits(bit_string)
+
+    return packer.get_bytes()
