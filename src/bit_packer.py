@@ -1,42 +1,32 @@
 class BitPacker:
-    """
-    Converts string bits into real bytes.
-    """
 
     def __init__(self):
-        self.buffer = 0
-        self.bit_count = 0
-        self.bytes_array = []
+        self.bits = []
+        self.bytes_out = []
 
-    def add_bit(self, bit):
-        """
-        Add single bit (0 or 1) to buffer.
-        """
+    def add_bits(self, bit_string):
 
-        self.buffer = (self.buffer << 1) | int(bit)
-        self.bit_count += 1
+        for b in bit_string:
+            self.bits.append(b)
 
-        # If we reach 8 bits → convert to byte
-        if self.bit_count == 8:
-            self.flush()
+            if len(self.bits) == 8:
+                self.flush()
 
     def flush(self):
-        """
-        Convert 8-bit buffer into a byte.
-        """
 
-        self.bytes_array.append(self.buffer)
-        self.buffer = 0
-        self.bit_count = 0
+        byte = 0
+
+        for b in self.bits:
+            byte = (byte << 1) | int(b)
+
+        self.bytes_out.append(byte)
+        self.bits = []
 
     def get_bytes(self):
-        """
-        Return final byte array (handles remaining bits).
-        """
 
-        # If leftover bits exist → pad with 0s
-        if self.bit_count > 0:
-            self.buffer = self.buffer << (8 - self.bit_count)
-            self.bytes_array.append(self.buffer)
+        if self.bits:
+            while len(self.bits) < 8:
+                self.bits.append("0")
+            self.flush()
 
-        return bytes(self.bytes_array)
+        return bytes(self.bytes_out)
