@@ -1,20 +1,26 @@
-def compress_text(text, codes):
+from src.bit_packer import BitPacker
+
+
+def compress_to_binary(text, codes):
     """
-    Convert text into Huffman encoded binary string.
+    Convert text into real binary bytes.
     """
 
-    encoded_text = ""
+    bit_packer = BitPacker()
 
     for char in text:
-        encoded_text += codes[char]
+        binary_code = codes[char]
 
-    return encoded_text
+        for bit in binary_code:
+            bit_packer.add_bit(bit)
+
+    return bit_packer.get_bytes()
 
 
-def save_compressed_file(output_path, encoded_text):
+def save_binary_file(path, binary_data):
     """
-    Save compressed content.
+    Save actual compressed binary file (.bin)
     """
 
-    with open(output_path, "w", encoding="utf-8") as file:
-        file.write(encoded_text)
+    with open(path, "wb") as file:
+        file.write(binary_data)
