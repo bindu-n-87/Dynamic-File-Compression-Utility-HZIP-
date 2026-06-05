@@ -3,6 +3,7 @@ from src.frequency_analyzer import calculate_frequency
 from src.heap_builder import build_min_heap
 from src.huffman_tree import build_huffman_tree
 from src.tree_visualizer import print_tree
+from src.huffman_encoder import generate_codes
 
 import heapq
 
@@ -68,6 +69,25 @@ def main():
     print_tree(root)
 
     print("\n========================\n") 
+
+    codes = generate_codes(root)
+
+    print("\n===== HUFFMAN CODES =====\n")
+
+    for char, code in sorted(codes.items()):
+
+        if char == " ":
+            display_char = "[SPACE]"
+
+        elif char == "\n":
+            display_char = "\\n"
+
+        else:
+            display_char = char
+
+        print(f"{display_char:10} : {code}")
+
+    print("\n=========================\n")
 
 
 if __name__ == "__main__":
