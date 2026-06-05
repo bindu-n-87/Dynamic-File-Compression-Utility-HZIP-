@@ -1,6 +1,9 @@
 from src.file_reader import read_file
 from src.frequency_analyzer import calculate_frequency
 from src.heap_builder import build_min_heap
+from src.huffman_tree import build_huffman_tree
+from src.tree_visualizer import print_tree
+
 import heapq
 
 
@@ -57,6 +60,14 @@ def main():
         )
 
     print("\n============================\n")
+
+    root = build_huffman_tree(heap)
+
+    print("\n===== HUFFMAN TREE =====\n")
+
+    print_tree(root)
+
+    print("\n========================\n") 
 
 
 if __name__ == "__main__":
