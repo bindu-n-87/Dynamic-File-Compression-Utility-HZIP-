@@ -1,96 +1,107 @@
-# Dynamic File Compression Utility
+# Dynamic File Compression Utility (HZIP)
 
 ## Overview
-A Huffman Coding based file compression and decompression system built using Python.  
-This project demonstrates core Data Structures and Algorithms including Heap, Binary Tree, HashMap, and Greedy Algorithms.
 
----
+The Dynamic File Compression Utility is a custom-built file compression and archiving system inspired by ZIP. It uses Huffman Coding, bit-level encoding, and a custom archive format to compress and decompress multiple files efficiently.
 
-## Problem Statement
-Large files consume significant storage space and increase transfer time.  
-This project solves this by implementing lossless compression using Huffman Coding.
+This project demonstrates Data Structures, Algorithms, and Systems Programming concepts in a practical real-world implementation.
 
 ---
 
 ## Features
-- File reading and processing
-- Character frequency analysis
-- Huffman Tree construction using Min Heap
-- Huffman code generation
-- File compression (encoding)
-- File decompression (decoding)
-- Lossless verification
-- Compression efficiency report
+
+- Huffman Coding-based Lossless Compression
+- Bit-level Encoding and Decoding
+- Custom Archive Format (.hzip)
+- Multi-file Compression Support
+- File Metadata Handling
+- Archive Extraction System
+- Command Line Interface (CLI)
+- Compression Performance Reporting
 
 ---
 
 ## Tech Stack
+
 - Python
-- Heap (Priority Queue)
-- Binary Tree
-- Dictionary (HashMap)
-- File Handling
-- Greedy Algorithm
+- Data Structures: Heap, Binary Tree, HashMap
+- Algorithms: Huffman Coding
+- File Handling (Binary + Text)
+- CLI (argparse)
 
 ---
 
-## Project Workflow
-Input File → Frequency Table → Min Heap → Huffman Tree → Encoding → Compression → Decompression → Verification
+## Project Architecture
 
----
-
-## DSA Concepts Used
-- Greedy Algorithm
-- Binary Tree (Huffman Tree)
-- Min Heap / Priority Queue
-- HashMap / Dictionary
-- Depth First Search (DFS)
+Input Files  
+→ Frequency Analysis  
+→ Huffman Tree Construction  
+→ Code Generation  
+→ Bit-level Compression  
+→ Archive Packaging (.hzip)  
+→ Extraction  
+→ Original File Recovery  
 
 ---
 
 ## How to Run
 
+### Compress
 ```bash
-python main.py
+python cli.py compress -i input_files -o archive.hzip
+python cli.py extract -i archive.hzip -o extracted_files
+python cli.py info -i archive.hzip
 ```
 
 ---
 
-### Sample Output
-- Frequency Table generated
-- Huffman Codes created
-- Compressed file saved
-- Decompressed file restored
-- Compression efficiency displayed
+## Folder Structure
+Dynamic-File-Compression-Utility/
+│
+├── src/
+├── input_files/
+├── compressed_files/
+├── decompressed_files/
+├── images/
+├── cli.py
+├── README.md
 
 ---
 
-## Compression Formula
+## DSA Concepts Used
 
-- Compression Efficiency:
-    Compression Ratio = ((Original Size - Compressed Size) / Original Size) × 100
-
----
-
-## Learning Outcomes
-- Deep understanding of Huffman Coding
-- Tree-based algorithms
-- Heap operations
-- File compression system design
-- End-to-end DSA project implementation
+- Huffman Coding
+- Binary Trees
+- Min Heap (Priority Queue)
+- Greedy Algorithm
+- HashMaps for frequency mapping
 
 ---
 
-## Future Improvements
-- Binary file compression (.bin support)
-- GUI interface
-- Drag and drop file support
-- Multi-file compression (ZIP-like system)
+## Key Learning Outcomes
+
+- Built a real-world compression system from scratch
+- Understood how ZIP-like tools work internally
+- Implemented bit-level encoding logic
+- Designed custom file archive format
+- Built CLI-based developer tool
+
+---
+
+## Sample Output
+
+Compressed: sample_small.txt
+Compressed: code_sample.txt
+
+===== ARCHIVE REPORT =====
+Files processed: 4
+Original size: 152 KB
+Archive created: archive.hzip
 
 ---
 
 ## Author
 
-Built as a DSA + System Design project for portfolio and interview preparation.
+Built as a DSA + System Design project to demonstrate compression algorithms and low-level file system design.
 
 ---
