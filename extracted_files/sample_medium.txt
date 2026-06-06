@@ -4,4 +4,4 @@ Data Structures and Algorithms play a critical role in software engineering. Cho
 
 Algorithms define the steps required to solve computational problems. Sorting, searching, graph traversal, and dynamic programming are common algorithmic techniques used in production systems. Understanding time complexity and space complexity helps engineers evaluate trade-offs and build efficient software.
 
-As systems grow in size and complexity, engineers must carefully design architectures that balance performance, maintainability, and scalability. Continuous learning and problem-solving are essential skills for every software developer.ee
+As systems grow in size and complexity, engineers must carefully design architectures that balance performance, maintainability, and scalability. Continuous learning and problem-solving are essential skills for every software developer.
