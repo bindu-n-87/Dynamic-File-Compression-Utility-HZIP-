@@ -1,28 +1,46 @@
 import struct
 
 
-def write_file_entry(
-    archive,
-    file_name,
-    data
+MAGIC = b"HZIP"
+
+
+def create_archive(
+    archive_path,
+    files_data
 ):
 
-    name_bytes = file_name.encode()
+    with open(
+        archive_path,
+        "wb"
+    ) as archive:
 
-    archive.write(
-        struct.pack(
-            "I",
-            len(name_bytes)
+        archive.write(MAGIC)
+
+        archive.write(
+            struct.pack(
+                "I",
+                len(files_data)
+            )
         )
-    )
 
-    archive.write(name_bytes)
+        for filename, data in files_data:
 
-    archive.write(
-        struct.pack(
-            "I",
-            len(data)
-        )
-    )
+            name_bytes = filename.encode()
 
-    archive.write(data)
+            archive.write(
+                struct.pack(
+                    "I",
+                    len(name_bytes)
+                )
+            )
+
+            archive.write(name_bytes)
+
+            archive.write(
+                struct.pack(
+                    "I",
+                    len(data)
+                )
+            )
+
+            archive.write(data)
