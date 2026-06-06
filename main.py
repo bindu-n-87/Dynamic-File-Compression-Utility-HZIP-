@@ -1,67 +1,138 @@
-from src.file_reader import read_file
-from src.frequency_analyzer import calculate_frequency
-from src.heap_builder import build_min_heap, HuffmanNode
-from src.huffman_encoder import generate_codes
+import os
+import sys
 
-from src.compressor import compress
-from src.decompressor import decompress
+from src.archive_manager import get_all_files
 
-from src.serializer import serialize_tree
-from src.deserializer import deserialize_tree
+from src.multi_archive_writer import (
+    create_archive
+)
 
-from src.archive_writer import write_archive
-from src.archive_reader import read_archive
+from src.multi_archive_reader import (
+    extract_archive
+)
+
+from src.extractor import (
+    save_extracted_file
+)
+
+
+ARCHIVE_NAME = "archive.hzip"
+
+
+def compress_mode():
+
+    files = get_all_files(
+        "input_files"
+    )
+
+    files_data = []
+
+    total_original = 0
+
+    for file_path in files:
+
+        with open(
+            file_path,
+            "rb"
+        ) as file:
+
+            data = file.read()
+
+        total_original += len(data)
+
+        filename = os.path.basename(
+            file_path
+        )
+
+        files_data.append(
+            (
+                filename,
+                data
+            )
+        )
+
+        print(
+            f"Added: {filename}"
+        )
+
+    create_archive(
+        ARCHIVE_NAME,
+        files_data
+    )
+
+    archive_size = os.path.getsize(
+        ARCHIVE_NAME
+    )
+
+    print("\n===== ARCHIVE REPORT =====")
+
+    print(
+        f"Files Added : {len(files_data)}"
+    )
+
+    print(
+        f"Original Size : "
+        f"{total_original} bytes"
+    )
+
+    print(
+        f"Archive Size : "
+        f"{archive_size} bytes"
+    )
+
+    print(
+        f"\nCreated: "
+        f"{ARCHIVE_NAME}"
+    )
+
+
+def extract_mode():
+
+    files = extract_archive(
+        ARCHIVE_NAME
+    )
+
+    for filename, data in files:
+
+        save_extracted_file(
+            "extracted_files",
+            filename,
+            data
+        )
+
+        print(
+            f"Extracted: {filename}"
+        )
+
+    print(
+        "\nExtraction Complete"
+    )
 
 
 def main():
 
-    input_path = "input_files/sample.txt"
-    text = read_file(input_path)
+    if len(sys.argv) < 2:
 
-    freq = calculate_frequency(text)
+        print(
+            "\nUsage:\n"
+            "python main.py compress\n"
+            "python main.py extract"
+        )
 
-    heap = build_min_heap(freq)
+        return
 
-    root = None
+    command = sys.argv[1]
 
-    import heapq
-    while len(heap) > 1:
-        left = heapq.heappop(heap)
-        right = heapq.heappop(heap)
+    if command == "compress":
+        compress_mode()
 
-        merged = HuffmanNode(None, left.frequency + right.frequency)
-        merged.left = left
-        merged.right = right
+    elif command == "extract":
+        extract_mode()
 
-        heapq.heappush(heap, merged)
-
-    root = heap[0]
-
-    codes = generate_codes(root)
-
-    encoded_bytes = compress(text, codes)
-
-    tree_data = serialize_tree(root)
-
-    archive_path = "compressed_files/archive.huff"
-
-    write_archive(archive_path, tree_data, encoded_bytes)
-
-    print("Compression Done → archive.huff created")
-
-    # ---------------- DECOMPRESSION ----------------
-
-    tree_str, encoded_data = read_archive(archive_path)
-
-    new_root = deserialize_tree(tree_str)
-
-    result = decompress(encoded_data, new_root)
-
-    print("\nDECOMPRESSED TEXT:\n")
-    print(result)
-
-    if result == text:
-        print("\nLOSSLESS VERIFIED")
+    else:
+        print(
+            "Unknown command"
+        )
 
 
 if __name__ == "__main__":
