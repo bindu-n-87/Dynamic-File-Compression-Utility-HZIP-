@@ -1,19 +1,13 @@
 import struct
 
-
 MAGIC = b"HZIP"
 
 
-def extract_archive(
-    archive_path
-):
+def extract_archive(archive_path):
 
     files = []
 
-    with open(
-        archive_path,
-        "rb"
-    ) as archive:
+    with open(archive_path, "rb") as archive:
 
         magic = archive.read(4)
 
@@ -29,28 +23,50 @@ def extract_archive(
 
         for _ in range(file_count):
 
-            name_length = struct.unpack(
+            # -------------------------
+            # FILE NAME
+            # -------------------------
+
+            filename_length = struct.unpack(
                 "I",
                 archive.read(4)
             )[0]
 
             filename = archive.read(
-                name_length
-            ).decode()
+                filename_length
+            ).decode("utf-8")
 
-            data_length = struct.unpack(
+            # -------------------------
+            # TREE DATA
+            # -------------------------
+
+            tree_length = struct.unpack(
                 "I",
                 archive.read(4)
             )[0]
 
-            data = archive.read(
-                data_length
+            tree_data = archive.read(
+                tree_length
+            ).decode("utf-8")
+
+            # -------------------------
+            # COMPRESSED DATA
+            # -------------------------
+
+            compressed_length = struct.unpack(
+                "I",
+                archive.read(4)
+            )[0]
+
+            compressed_data = archive.read(
+                compressed_length
             )
 
             files.append(
                 (
                     filename,
-                    data
+                    tree_data,
+                    compressed_data
                 )
             )
 
