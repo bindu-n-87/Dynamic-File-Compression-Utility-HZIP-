@@ -1,0 +1,5 @@
+Huffman Coding is a lossless data compression algorithm that assigns variable-length binary codes to characters based on their frequencies. Characters that appear more frequently receive shorter codes, while less frequent characters receive longer codes. This approach reduces the overall size of the encoded data.
+
+The algorithm uses a Min Heap to efficiently construct a Huffman Tree. The two nodes with the smallest frequencies are repeatedly merged until a single root node remains. A depth-first traversal of the tree generates prefix-free binary codes for each character.
+
+Huffman Coding is widely used in compression systems because it provides efficient compression while preserving all original information. Since the compression is lossless, the decompressed output is identical to the original input. This property makes Huffman Coding suitable for text compression, file archiving, and data transmission systems.
